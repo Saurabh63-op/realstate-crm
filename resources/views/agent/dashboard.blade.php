@@ -1,10 +1,11 @@
 @extends('layouts.agent')
-@section('page_title', 'Agent Performance Hub')
+@section('page_title', 'My Dashboard')
+@section('page_subtitle', 'Pipeline, schedule and earnings')
 @section('content')
 
-<div class="animate-fade-in space-y-6">
-    {{-- Top Stats Cards --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="space-y-5">
+    {{-- KPIs --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         @php
             $stats_cards = [
                 ['Portfolio Revenue', '₹' . number_format($stats['revenue']/100000, 2) . 'L', 'bg-teal-50 text-teal-700', 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V6m0 12v-2'],
@@ -14,121 +15,111 @@
             ];
         @endphp
         @foreach($stats_cards as $c)
-            <div class="card p-6 border-0 shadow-sm hover:shadow-lg transition-all group relative overflow-hidden bg-white">
-                <div class="absolute -right-2 -bottom-2 opacity-5 group-hover:scale-110 transition-transform">
-                    <svg class="w-20 h-20" fill="currentColor" viewBox="0 0 24 24"><path d="{{ $c[3] }}"/></svg>
-                </div>
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl {{ $c[2] }} flex items-center justify-center shadow-inner">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $c[3] }}"/></svg>
+            <div class="stat-card p-5">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl {{ $c[2] }} flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $c[3] }}"/></svg>
                     </div>
-                    <div>
-                        <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{{ $c[0] }}</div>
-                        <div class="text-2xl font-black text-gray-900">{{ $c[1] }}</div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider truncate">{{ $c[0] }}</div>
+                        <div class="text-[22px] font-extrabold text-gray-900 leading-tight">{{ $c[1] }}</div>
                     </div>
                 </div>
             </div>
         @endforeach
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {{-- Performance Chart --}}
-        <div class="lg:col-span-2 card p-6 bg-white shadow-sm">
-            <div class="flex items-center justify-between mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {{-- Performance --}}
+        <div class="lg:col-span-2 card p-6">
+            <div class="flex items-start justify-between gap-4 mb-6">
                 <div>
-                    <h3 class="text-lg font-bold text-gray-900">Sales Performance</h3>
-                    <p class="text-xs text-gray-500">Revenue growth over the last 6 months</p>
+                    <h3 class="section-title">Sales Performance</h3>
+                    <p class="section-subtitle mt-0.5">Revenue growth over the last 6 months</p>
                 </div>
-                <select class="text-xs border-gray-200 rounded-lg bg-gray-50 font-bold text-gray-600">
-                    <option>Last 6 Months</option>
-                    <option>This Year</option>
+                <select class="input max-w-[10rem] text-xs">
+                    <option>Last 6 months</option>
+                    <option>This year</option>
                 </select>
             </div>
-            <div class="h-72 relative">
-                <canvas id="performanceChart"></canvas>
-            </div>
+            <div class="h-72 relative"><canvas id="performanceChart"></canvas></div>
         </div>
 
-        {{-- Upcoming Tasks / Schedule --}}
-        <div class="card p-6 bg-white shadow-sm overflow-hidden">
-            <h3 class="text-lg font-bold text-gray-900 mb-6 flex items-center justify-between">
-                My Schedule
-                <span class="px-2 py-1 bg-amber-50 text-amber-600 rounded text-[10px] font-black uppercase">{{ count($todayFollowups) }} Today</span>
-            </h3>
-            <div class="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+        {{-- Schedule --}}
+        <div class="card p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="section-title">My Schedule</h3>
+                <span class="pill">{{ count($todayFollowups) }} today</span>
+            </div>
+            <div class="flex-1 space-y-2 max-h-[19rem] overflow-y-auto pr-1">
                 @forelse($todayFollowups as $f)
-                    <div class="group flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-xl hover:border-teal-100 border border-transparent transition-all">
-                        <div class="w-11 h-11 rounded-xl bg-white border border-gray-100 flex flex-col items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="text-[8px] font-bold text-gray-400 uppercase leading-none">{{ $f->followup_date->format('M') }}</span>
-                            <span class="text-base font-black text-gray-800 leading-none mt-0.5">{{ $f->followup_date->format('d') }}</span>
+                    <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors">
+                        <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[10px] font-semibold text-gray-500 uppercase leading-none">{{ $f->followup_date->format('M') }}</span>
+                            <span class="text-sm font-bold text-gray-900 leading-none mt-0.5">{{ $f->followup_date->format('d') }}</span>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <div class="text-sm font-bold text-gray-900 truncate group-hover:text-teal-600 transition-colors">{{ $f->lead->client_name ?? 'Unknown' }}</div>
-                            <div class="text-[10px] text-gray-500 font-medium flex items-center gap-1 mt-0.5">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                {{ $f->followup_date->format('h:i A') }} · {{ ucfirst($f->type) }}
-                            </div>
+                            <div class="text-sm font-semibold text-gray-900 truncate">{{ $f->lead->client_name ?? 'Unknown' }}</div>
+                            <div class="text-xs text-gray-500 mt-0.5">{{ $f->followup_date->format('h:i A') }} · {{ ucfirst($f->type) }}</div>
                         </div>
                     </div>
                 @empty
                     <div class="text-center py-10">
-                        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <svg class="w-8 h-8 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <div class="w-12 h-12 bg-gray-50 border border-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </div>
-                        <p class="text-xs text-gray-400">All caught up! No tasks for today.</p>
+                        <p class="text-xs text-gray-500">All caught up — nothing scheduled today.</p>
                     </div>
                 @endforelse
             </div>
-            <a href="{{ route('agent.followups.index') }}" class="mt-6 block text-center py-3 border-2 border-dashed border-gray-100 rounded-xl text-xs font-bold text-gray-400 hover:border-teal-200 hover:text-teal-600 transition-all uppercase tracking-widest">Full Schedule</a>
+            <a href="{{ route('agent.followups.index') }}" class="btn btn-outline w-full mt-4">Full schedule</a>
         </div>
     </div>
 
-    {{-- Bottom Section: Pipeline & Recent --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {{-- Pipeline Visual --}}
-        <div class="card p-6 bg-white shadow-sm">
-            <h3 class="text-lg font-bold text-gray-900 mb-6">Sales Pipeline</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {{-- Pipeline --}}
+        <div class="card p-6">
+            <h3 class="section-title mb-5">Sales Pipeline</h3>
             <div class="space-y-4">
-                @php 
+                @php
                     $stages = [
-                        'new' => ['gray', 'New Leads', $pipeline['new'] ?? 0],
-                        'contacted' => ['sky', 'Contacted', $pipeline['contacted'] ?? 0],
-                        'site_visit' => ['amber', 'Site Visit', $pipeline['site_visit'] ?? 0],
-                        'negotiation' => ['blue', 'Negotiation', $pipeline['negotiation'] ?? 0],
-                        'booked' => ['green', 'Converted', $pipeline['booked'] ?? 0]
+                        'new' => ['bg-gray-400', 'New Leads', $pipeline['new'] ?? 0],
+                        'contacted' => ['bg-sky-500', 'Contacted', $pipeline['contacted'] ?? 0],
+                        'site_visit' => ['bg-amber-500', 'Site Visit', $pipeline['site_visit'] ?? 0],
+                        'negotiation' => ['bg-blue-500', 'Negotiation', $pipeline['negotiation'] ?? 0],
+                        'booked' => ['bg-emerald-500', 'Converted', $pipeline['booked'] ?? 0],
                     ];
                     $maxVal = max(array_sum($pipeline->toArray()) ?: 1, 1);
                 @endphp
-                @foreach($stages as $k => $info)
-                    @php $percent = ($info[2] / $maxVal) * 100; @endphp
+                @foreach($stages as $info)
                     <div>
-                        <div class="flex justify-between text-[10px] font-black uppercase tracking-widest mb-1.5">
-                            <span class="text-gray-400">{{ $info[1] }}</span>
-                            <span class="text-{{ $info[0] }}-600">{{ $info[2] }}</span>
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-gray-600">{{ $info[1] }}</span>
+                            <span class="text-gray-900">{{ $info[2] }}</span>
                         </div>
-                        <div class="h-2.5 bg-gray-50 rounded-full overflow-hidden flex shadow-inner">
-                            <div class="h-full bg-{{ $info[0] }}-500 rounded-full transition-all duration-1000 shadow-lg" style="width: {{ $percent }}%"></div>
+                        <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full {{ $info[0] }} rounded-full transition-all duration-700" style="width: {{ ($info[2] / $maxVal) * 100 }}%"></div>
                         </div>
                     </div>
                 @endforeach
             </div>
         </div>
 
-        {{-- Recent Activities --}}
-        <div class="card p-6 bg-white shadow-sm overflow-hidden">
-            <h3 class="text-lg font-bold text-gray-900 mb-6">Recent Activities</h3>
-            <div class="space-y-4">
+        {{-- Activities --}}
+        <div class="card p-6">
+            <h3 class="section-title mb-4">Recent Activity</h3>
+            <div class="space-y-1">
                 @foreach($recentActivities as $a)
-                    <div class="flex gap-4 p-3 rounded-2xl hover:bg-gray-50 transition-all border border-transparent hover:border-gray-100">
-                        <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div class="flex gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors">
+                        <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <div class="text-sm font-bold text-gray-900 truncate">
-                                <a href="{{ route('agent.leads.show', $a->lead_id) }}" class="hover:text-teal-600 transition-colors">{{ $a->lead->client_name ?? 'Client' }}</a>
-                                <span class="text-gray-400 font-medium">· {{ $a->action }}</span>
+                            <div class="text-sm text-gray-900 truncate">
+                                <a href="{{ route('agent.leads.show', $a->lead_id) }}" class="font-semibold hover:underline">{{ $a->lead->client_name ?? 'Client' }}</a>
+                                <span class="text-gray-500">· {{ $a->action }}</span>
                             </div>
-                            <div class="text-[10px] text-gray-500 mt-0.5">{{ $a->description }} · {{ $a->created_at->diffForHumans() }}</div>
+                            <div class="text-xs text-gray-500 mt-0.5 truncate">{{ $a->description }} · {{ $a->created_at->diffForHumans() }}</div>
                         </div>
                     </div>
                 @endforeach
@@ -139,48 +130,48 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    const ctx = document.getElementById('performanceChart').getContext('2d');
-    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
-    gradient.addColorStop(0, 'rgba(20, 184, 166, 0.4)');
-    gradient.addColorStop(1, 'rgba(20, 184, 166, 0)');
+    (function () {
+        const styles = getComputedStyle(document.body);
+        const brand = styles.getPropertyValue('--brand').trim() || '#0d9488';
+        const grid = styles.getPropertyValue('--border-color').trim() || '#e6e8f0';
+        const muted = styles.getPropertyValue('--text-muted').trim() || '#7c8397';
+        const surface = styles.getPropertyValue('--bg-card').trim() || '#ffffff';
 
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-            datasets: [{
-                label: 'Revenue (₹L)',
-                data: [12, 19, 15, 25, 22, 30],
-                borderColor: '#14b8a6',
-                borderWidth: 4,
-                fill: true,
-                backgroundColor: gradient,
-                tension: 0.4,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: '#14b8a6',
-                pointBorderWidth: 2,
-                pointRadius: 4,
-                pointHoverRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { color: '#f3f4f6' }, ticks: { font: { size: 10, weight: 'bold' } } },
-                x: { grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } }
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const fill = ctx.createLinearGradient(0, 0, 0, 320);
+        fill.addColorStop(0, brand + '55');
+        fill.addColorStop(1, brand + '00');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Revenue (₹L)',
+                    data: [12, 19, 15, 25, 22, 30],
+                    borderColor: brand,
+                    borderWidth: 2.5,
+                    fill: true,
+                    backgroundColor: fill,
+                    tension: 0.38,
+                    pointBackgroundColor: surface,
+                    pointBorderColor: brand,
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, border: { display: false }, grid: { color: grid }, ticks: { color: muted, font: { size: 11 } } },
+                    x: { grid: { display: false }, ticks: { color: muted, font: { size: 11 } } }
+                }
             }
-        }
-    });
+        });
+    })();
 </script>
-
-<style>
-    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #14b8a6; border-radius: 10px; }
-    @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
-</style>
 
 @endsection
