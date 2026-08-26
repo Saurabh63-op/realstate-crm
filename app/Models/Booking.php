@@ -22,12 +22,14 @@ class Booking extends Model {
     public function commission() { return $this->hasOne(Commission::class); }
     public function documents() { return $this->hasMany(Document::class); }
 
-    public function getPaidAmountAttribute() {
-        return $this->payments()->where('status', 'paid')->sum('amount');
-    }
-
     public function getBalanceAttribute() {
         return $this->total_amount - $this->paid_amount;
+    }
+
+    public function syncPaidAmount() {
+        $this->update([
+            'paid_amount' => $this->payments()->where('status', 'paid')->sum('amount')
+        ]);
     }
 
     public function getPaymentProgressAttribute() {

@@ -11,7 +11,22 @@ class Payment extends Model {
                 $p->invoice_number = 'INV-' . str_pad($p->id, 4, '0', STR_PAD_LEFT);
                 $p->saveQuietly();
             }
+            $p->syncBookingPaidAmount();
         });
+
+        static::updated(function ($p) {
+            $p->syncBookingPaidAmount();
+        });
+
+        static::deleted(function ($p) {
+            $p->syncBookingPaidAmount();
+        });
+    }
+
+    public function syncBookingPaidAmount() {
+        if ($this->booking) {
+            $this->booking->syncPaidAmount();
+        }
     }
 
     public function booking() { return $this->belongsTo(Booking::class); }

@@ -24,7 +24,12 @@
                     </div>
                     <div>
                         <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{{ $s[0] }}</div>
-                        <div class="text-2xl font-black text-gray-900">{{ $s[1] }}</div>
+                        <div class="text-2xl font-black text-gray-900">
+                            {{ $s[1] }}
+                            @if(in_array($s[0], ['Total Reach', 'Active Campaigns']))
+                                <span class="text-[10px] font-bold text-gray-400 uppercase ml-1">(placeholder)</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>

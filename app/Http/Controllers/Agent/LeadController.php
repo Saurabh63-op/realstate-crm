@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Agent;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\Property;
-use App\Models\Unit;
+use App\Models\Activity;
 use App\Models\Followup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -75,10 +75,32 @@ class LeadController extends Controller {
     }
 
     public function show(Lead $lead) {
+        abort_unless($lead->agent_id === auth()->id(), 403);
         $lead->load(['property', 'unit', 'followups' => function($q) {
             $q->latest();
         }]);
         $properties = Property::all();
         return view('agent.leads.show', compact('lead', 'properties'));
+    }
+
+    public function update(Request $request, Lead $lead) {
+        abort_unless($lead->agent_id === auth()->id(), 403);
+
+        $request->validate([
+            'status' => 'required|in:new,contacted,site_visit,negotiation,booked,closed_won,closed_lost',
+            'requirements' => 'nullable|string',
+        ]);
+
+        $oldStatus = $lead->status;
+        $lead->update([
+            'status' => $request->status,
+            'requirements' => $request->requirements,
+        ]);
+
+        if ($oldStatus !== $request->status) {
+            Activity::log($lead->id, 'status_changed', 'Status changed to ' . $request->status);
+        }
+
+        return back()->with('success', 'Lead updated successfully.');
     }
 }

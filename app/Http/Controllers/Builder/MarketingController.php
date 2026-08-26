@@ -2,7 +2,6 @@
 namespace App\Http\Controllers\Builder;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Lead;
 
 class MarketingController extends Controller {
@@ -11,11 +10,17 @@ class MarketingController extends Controller {
             ->groupBy('source')
             ->get();
 
+        $marketingSources = ['facebook', 'google', 'website'];
+        $marketingSources = ['facebook', 'google', 'website', 'referral', 'instagram'];
+        $marketingLeadsCount = Lead::whereIn('source', $marketingSources)->count();
+        $closedWonMarketingLeads = Lead::whereIn('source', $marketingSources)->whereIn('status', ['booked', 'closed_won'])->count();
+        $conversionRate = $marketingLeadsCount > 0 ? number_format(($closedWonMarketingLeads / $marketingLeadsCount) * 100, 1) . '%' : '0.0%';
+
         $stats = [
-            'total_reach' => '1.2M',
-            'marketing_leads' => Lead::whereIn('source', ['facebook', 'google', 'instagram'])->count(),
-            'conversion_rate' => '4.8%',
-            'active_campaigns' => 12
+            'total_reach' => '1.2M (Demo)',
+            'marketing_leads' => $marketingLeadsCount,
+            'conversion_rate' => $conversionRate,
+            'active_campaigns' => '12 (Demo)'
         ];
 
         return view('builder.marketing.index', compact('leadsBySource', 'stats'));

@@ -92,29 +92,26 @@
             <div class="card p-6 bg-white shadow-sm border-t-4 border-red-500">
                 <h3 class="text-sm font-black text-gray-900 uppercase tracking-widest mb-6">Upcoming Dues (Next 7 Days)</h3>
                 <div class="space-y-4">
-                    @php 
-                        // Dummy Due Data for Illustration
-                        $dues = [
-                            ['Skyline Heights', 'Rohan Gupta', '15 May', '₹2,50,000'],
-                            ['Green Valley', 'Priya Sharma', '18 May', '₹5,00,000'],
-                        ];
-                    @endphp
-                    @foreach($dues as $d)
+                    @forelse($upcomingDues as $due)
                         <div class="p-4 rounded-2xl bg-red-50/50 border border-red-50 flex flex-col gap-2 relative group overflow-hidden">
                             <div class="absolute -right-2 -bottom-2 text-red-100 opacity-50 group-hover:scale-110 transition-transform">
                                 <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </div>
                             <div class="flex justify-between items-center">
-                                <span class="text-[10px] font-black text-red-600 uppercase">{{ $d[2] }}</span>
-                                <span class="text-sm font-black text-gray-900">{{ $d[3] }}</span>
+                                <span class="text-[10px] font-black text-red-600 uppercase">{{ $due->due_date ? $due->due_date->format('d M') : 'N/A' }}</span>
+                                <span class="text-sm font-black text-gray-900">₹{{ number_format($due->amount, 0) }}</span>
                             </div>
                             <div>
-                                <div class="text-sm font-bold text-gray-900">{{ $d[1] }}</div>
-                                <div class="text-[10px] text-gray-400 font-medium">{{ $d[0] }}</div>
+                                <div class="text-sm font-bold text-gray-900">{{ $due->booking->lead->client_name ?? 'N/A' }}</div>
+                                <div class="text-[10px] text-gray-400 font-medium">{{ $due->booking->property->name ?? 'N/A' }} · {{ $due->milestone ?: 'EMI' }}</div>
                             </div>
                             <button class="mt-2 text-center py-2 bg-white rounded-xl text-[10px] font-bold text-red-600 uppercase tracking-widest border border-red-100 hover:bg-red-600 hover:text-white transition-all shadow-sm">Send Reminder</button>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="p-4 bg-gray-50/50 text-gray-400 italic text-center text-xs rounded-2xl">
+                            No upcoming dues in the next 7 days.
+                        </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -126,11 +123,11 @@
                 <div class="mt-6 pt-6 border-t border-gray-50 grid grid-cols-2 gap-4">
                     <div class="text-center">
                         <div class="text-[10px] font-bold text-gray-400 uppercase">This Month</div>
-                        <div class="text-lg font-black text-teal-600">₹8.4L</div>
+                        <div class="text-lg font-black text-teal-600">₹{{ number_format($thisMonthCollection / 100000, 1) }}L</div>
                     </div>
                     <div class="text-center">
                         <div class="text-[10px] font-bold text-gray-400 uppercase">Growth</div>
-                        <div class="text-lg font-black text-green-500">+12%</div>
+                        <div class="text-lg font-black {{ $collectionGrowth >= 0 ? 'text-green-500' : 'text-red-500' }}">{{ $collectionGrowth >= 0 ? '+' : '' }}{{ $collectionGrowth }}%</div>
                     </div>
                 </div>
             </div>
@@ -144,10 +141,10 @@
     new Chart(cctx, {
         type: 'bar',
         data: {
-            labels: ['M', 'T', 'W', 'T', 'F', 'S'],
+            labels: ['{{ now()->subDays(6)->format('D') }}', '{{ now()->subDays(5)->format('D') }}', '{{ now()->subDays(4)->format('D') }}', '{{ now()->subDays(3)->format('D') }}', '{{ now()->subDays(2)->format('D') }}', '{{ now()->subDays(1)->format('D') }}', '{{ now()->format('D') }}'],
             datasets: [{
-                label: 'Collections',
-                data: [12, 19, 3, 5, 2, 3],
+                label: 'Collections (L)',
+                data: @json($weeklyCollections),
                 backgroundColor: '#14b8a6',
                 borderRadius: 4
             }]

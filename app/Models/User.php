@@ -15,6 +15,15 @@ class User extends Authenticatable {
     public function isAgent(): bool { return $this->role === 'agent'; }
     public function isCustomer(): bool { return $this->role === 'customer'; }
 
+    public function dashboardPath(): string {
+        return match ($this->role) {
+            'builder' => '/builder/dashboard',
+            'agent' => '/agent/dashboard',
+            'customer' => '/customer/dashboard',
+            default => '/login',
+        };
+    }
+
     public function properties() { return $this->hasMany(Property::class, 'builder_id'); }
     public function leads() { return $this->hasMany(Lead::class, 'agent_id'); }
     public function commissions() { return $this->hasMany(Commission::class, 'agent_id'); }

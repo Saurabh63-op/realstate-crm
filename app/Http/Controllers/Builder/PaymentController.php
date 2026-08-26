@@ -84,9 +84,6 @@ class PaymentController extends Controller {
             'milestone' => 'Payment Received',
         ]);
 
-        $booking = Booking::find($r['booking_id']);
-        $booking->increment('paid_amount', $r['amount']);
-
         return redirect()->back()->with('success', 'Payment recorded successfully.');
     }
 

@@ -1,12 +1,21 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Builder;
 use App\Http\Controllers\Agent;
 
 Route::get('/', function () {
     if (auth()->check()) {
-        return redirect(auth()->user()->isBuilder() ? '/builder/dashboard' : '/agent/dashboard');
+        $user = auth()->user();
+        if ($user->isBuilder()) {
+            return redirect('/builder/dashboard');
+        } elseif ($user->isAgent()) {
+            return redirect('/agent/dashboard');
+        } elseif ($user->isCustomer()) {
+            return redirect('/customer/dashboard');
+        }
     }
     return redirect('/login');
 });
@@ -14,11 +23,13 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
+    Route::get('/register', [RegisterController::class, 'showRegister'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register']);
 });
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
 // ===== Builder =====
-Route::middleware(['auth','role:builder'])->prefix('builder')->name('builder.')->group(function () {
+Route::middleware(['auth', 'role:builder'])->prefix('builder')->name('builder.')->group(function () {
     Route::get('/dashboard', [Builder\DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('properties', Builder\PropertyController::class);
@@ -31,7 +42,7 @@ Route::middleware(['auth','role:builder'])->prefix('builder')->name('builder.')-
     Route::post('/leads/{lead}/status', [Builder\LeadController::class, 'updateStatus'])->name('leads.status');
 
     Route::get('/site-visits', [Builder\SiteVisitController::class, 'index'])->name('site_visits.index');
-    
+
     Route::get('/payments', [Builder\PaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments', [Builder\PaymentController::class, 'store'])->name('payments.store');
     Route::post('/payments/{payment}/verify', [Builder\PaymentController::class, 'verify'])->name('payments.verify');
@@ -48,10 +59,11 @@ Route::middleware(['auth','role:builder'])->prefix('builder')->name('builder.')-
     Route::post('/commissions/{commission}/approve', [Builder\CommissionController::class, 'approve'])->name('commissions.approve');
 
     Route::get('/settings', [Builder\SettingsController::class, 'index'])->name('settings.index');
+    Route::post('/settings', [Builder\SettingsController::class, 'update'])->name('settings.update');
 });
 
 // ===== Agent =====
-Route::middleware(['auth','role:agent'])->prefix('agent')->name('agent.')->group(function () {
+Route::middleware(['auth', 'role:agent'])->prefix('agent')->name('agent.')->group(function () {
     Route::get('/dashboard', [Agent\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/leads', [Agent\LeadController::class, 'index'])->name('leads.index');
@@ -87,7 +99,7 @@ Route::middleware(['auth','role:agent'])->prefix('agent')->name('agent.')->group
 });
 
 // ===== Customer =====
-Route::middleware(['auth','role:customer'])->prefix('customer')->name('customer.')->group(function () {
+Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Customer\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/ledger', [App\Http\Controllers\Customer\DashboardController::class, 'ledger'])->name('ledger');
 });

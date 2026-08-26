@@ -73,18 +73,15 @@ class PaymentController extends Controller {
             'booking_id' => $r['booking_id'],
             'amount' => $r['amount'],
             'payment_method' => $r['payment_method'],
-            'transaction_id' => $r['transaction_id'],
+            'transaction_id' => $r['transaction_id'] ?? null,
             'due_date' => $r['paid_date'],
             'paid_date' => $r['paid_date'],
             'status' => 'paid',
-            'remarks' => $r['remarks'],
+            'remarks' => $r['remarks'] ?? null,
             'proof_path' => $proofPath,
             'is_verified' => false,
             'milestone' => 'Payment Received',
         ]);
-
-        $booking = Booking::find($r['booking_id']);
-        $booking->increment('paid_amount', $r['amount']);
 
         return redirect()->back()->with('success', 'Payment recorded successfully and sent for verification.');
     }

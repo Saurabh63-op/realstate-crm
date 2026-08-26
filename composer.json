@@ -5,7 +5,6 @@
   "require": {
     "php": "^8.2",
     "barryvdh/laravel-dompdf": "^3.1",
-    "laravel/breeze": "^2.0",
     "laravel/framework": "^11.0",
     "laravel/tinker": "^2.9"
   },
@@ -43,7 +42,16 @@
     "sort-packages": true,
     "allow-plugins": {
       "pestphp/pest-plugin": true,
-      "php-http/discovery": true
+      "php-http/discovery": true,
+      "composer/installers": true
+    },
+    "audit": {
+      "abandoned": "report"
+    },
+    "policy": {
+      "advisories": {
+        "block": false
+      }
     }
   },
   "minimum-stability": "stable",

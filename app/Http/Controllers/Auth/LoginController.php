@@ -14,7 +14,14 @@ class LoginController extends Controller {
         ]);
         if (Auth::attempt($data, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(auth()->user()->isBuilder() ? '/builder/dashboard' : '/agent/dashboard');
+            $user = auth()->user();
+            if ($user->isBuilder()) {
+                return redirect()->intended('/builder/dashboard');
+            } elseif ($user->isAgent()) {
+                return redirect()->intended('/agent/dashboard');
+            } elseif ($user->isCustomer()) {
+                return redirect()->intended('/customer/dashboard');
+            }
         }
         return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
     }
